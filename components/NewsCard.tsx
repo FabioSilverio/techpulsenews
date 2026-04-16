@@ -49,18 +49,22 @@ export function NewsCard({ item }: NewsCardProps) {
 
   const hasImage = item.thumbnail && !imgError;
 
+  const imgSrc = hasImage
+    ? `/api/proxy-image?url=${encodeURIComponent(item.thumbnail!)}`
+    : '';
+
   return (
     <article
       className="group flex flex-col rounded-2xl overflow-hidden border transition-all duration-300 hover:-translate-y-1"
       style={{ background: '#10101C', borderColor: '#1E1E35' }}
-      onMouseEnter={e => (e.currentTarget.style.borderColor = '#3A3A55')}
-      onMouseLeave={e => (e.currentTarget.style.borderColor = '#1E1E35')}
+      onMouseEnter={e => (e.currentTarget as HTMLElement).style.borderColor = '#3A3A55'}
+      onMouseLeave={e => (e.currentTarget as HTMLElement).style.borderColor = '#1E1E35'}
     >
       {/* Thumbnail */}
       <div className="relative overflow-hidden" style={{ height: '192px', background: '#0D0D1A' }}>
         {hasImage ? (
           <img
-            src={item.thumbnail!}
+            src={imgSrc}
             alt={item.title}
             loading="lazy"
             onError={() => setImgError(true)}

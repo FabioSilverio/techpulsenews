@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useMemo, useCallback, useRef } from 'react';
+import { useState, useEffect, useMemo, useCallback } from 'react';
 import { Header } from '@/components/Header';
 import { NewsCard } from '@/components/NewsCard';
 import { TrendingSection } from '@/components/TrendingSection';
@@ -15,11 +15,8 @@ export default function Home() {
   const [activeFilter, setActiveFilter] = useState<Source | 'all'>('all');
   const [feedError, setFeedError] = useState(false);
   const [lastUpdated, setLastUpdated] = useState<Date | null>(null);
-  const refreshingRef = useRef(false);
 
   const loadArticles = useCallback(async () => {
-    if (refreshingRef.current) return;
-    refreshingRef.current = true;
     setLoadingArticles(true);
     setFeedError(false);
     try {
@@ -32,7 +29,6 @@ export default function Home() {
       setFeedError(true);
     } finally {
       setLoadingArticles(false);
-      refreshingRef.current = false;
     }
   }, []);
 

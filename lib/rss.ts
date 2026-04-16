@@ -10,7 +10,7 @@ const parser = new Parser({
       ['slash:comments', 'slashComments'],
     ],
   },
-  timeout: 12000,
+  timeout: 8000,
 });
 
 function extractThumbnail(item: any): string | null {

@@ -50,7 +50,9 @@ export function NewsCard({ item }: NewsCardProps) {
   const hasImage = item.thumbnail && !imgError;
 
   const imgSrc = hasImage
-    ? `/api/proxy-image?url=${encodeURIComponent(item.thumbnail!)}`
+    ? item.thumbnail!.startsWith('/api/')
+      ? item.thumbnail!
+      : `/api/proxy-image?url=${encodeURIComponent(item.thumbnail!)}`
     : '';
 
   return (

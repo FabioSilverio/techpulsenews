@@ -59,13 +59,20 @@ export async function fetchRSSFeed(url: string, source: Source): Promise<NewsIte
   const feed = await parser.parseURL(url);
   return feed.items.slice(0, 25).map((item: any, i) => {
     const rawDesc = item.contentEncoded || item.content || item.summary || item.contentSnippet || '';
+    let thumbnail = extractThumbnail(item);
+
+    // If no thumbnail in RSS, use OG image scraper endpoint
+    if (!thumbnail && item.link) {
+      thumbnail = `/api/og-image?url=${encodeURIComponent(item.link)}`;
+    }
+
     return {
       id: `${source}-${i}-${item.guid || item.link || Date.now()}`,
       title: (item.title || 'Untitled').trim(),
       link: item.link || '',
       pubDate: item.pubDate || item.isoDate || new Date().toISOString(),
       source,
-      thumbnail: extractThumbnail(item),
+      thumbnail,
       description: cleanHtml(rawDesc),
       comments: item.slashComments ? parseInt(item.slashComments) || undefined : undefined,
       author: item.creator || item.author || undefined,
@@ -85,7 +92,12 @@ export async function fetchRedditRSSFeed(subreddits: string[], source: Source): 
     if (r.status === 'fulfilled') {
       r.value.items.slice(0, 15).forEach((item: any, i: number) => {
         const rawDesc = item.content || item.summary || item.contentSnippet || '';
-        const thumbnail = extractThumbnail(item);
+        let thumbnail = extractThumbnail(item);
+
+        // If no thumbnail in RSS, use OG image scraper endpoint
+        if (!thumbnail && item.link) {
+          thumbnail = `/api/og-image?url=${encodeURIComponent(item.link)}`;
+        }
 
         // Extract score from Reddit RSS title like "Title : 234 points : 56 comments"
         const titleMatch = (item.title || '').match(/^(.+?)\s*:\s*(\d+)\s*points?\s*:\s*(\d+)\s*comments?$/i);

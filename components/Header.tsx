@@ -18,9 +18,10 @@ interface HeaderProps {
   onRefresh: () => void;
   isLoading: boolean;
   totalCount: number;
+  lastUpdated: Date | null;
 }
 
-export function Header({ activeFilter, onFilterChange, onRefresh, isLoading, totalCount }: HeaderProps) {
+export function Header({ activeFilter, onFilterChange, onRefresh, isLoading, totalCount, lastUpdated }: HeaderProps) {
   return (
     <header className="sticky top-0 z-50 border-b border-[#1E1E35]" style={{ backdropFilter: 'blur(20px)', background: 'rgba(8,8,16,0.85)' }}>
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-4">
@@ -33,6 +34,9 @@ export function Header({ activeFilter, onFilterChange, onRefresh, isLoading, tot
               <h1 className="text-xl font-bold text-white leading-none tracking-tight">TechPulse</h1>
               <p className="text-xs mt-0.5" style={{ color: '#4A4A6A' }}>
                 {totalCount > 0 ? `${totalCount} articles` : 'Loading feeds…'}
+                {lastUpdated && (
+                  <span className="ml-2">· Updated {lastUpdated.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
+                )}
               </p>
             </div>
           </div>

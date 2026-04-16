@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { fetchRSSFeed, fetchRedditRSSFeed } from '@/lib/rss';
 
 export const runtime = 'nodejs';
-export const revalidate = 300;
+export const revalidate = 60;
 
 const RSS_FEEDS = [
   { url: 'https://www.theverge.com/rss/index.xml',           source: 'verge'      as const },
@@ -38,6 +38,6 @@ export async function GET() {
   allItems.sort((a, b) => new Date(b.pubDate).getTime() - new Date(a.pubDate).getTime());
 
   return NextResponse.json(allItems, {
-    headers: { 'Cache-Control': 'public, s-maxage=300, stale-while-revalidate=600' },
+    headers: { 'Cache-Control': 'public, s-maxage=60, stale-while-revalidate=120' },
   });
 }

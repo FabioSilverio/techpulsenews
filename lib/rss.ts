@@ -73,40 +73,49 @@ export async function fetchRSSFeed(url: string, source: Source): Promise<NewsIte
   });
 }
 
-export async function fetchRedditFeed(): Promise<NewsItem[]> {
-  const res = await fetch(
-    'https://www.reddit.com/r/technology/top.json?t=day&limit=25',
-    {
-      headers: { 'User-Agent': 'TechPulse:1.0 (tech news aggregator)' },
-      signal: AbortSignal.timeout(12000),
-    }
+export async function fetchRedditRSSFeed(subreddits: string[], source: Source): Promise<NewsItem[]> {
+  const results = await Promise.allSettled(
+    subreddits.map(sub =>
+      parser.parseURL(`https://www.reddit.com/r/${sub}/hot/.rss?limit=15`)
+    )
   );
-  if (!res.ok) throw new Error(`Reddit HTTP ${res.status}`);
-  const data = await res.json();
 
-  return data.data.children.map((child: any, i: number): NewsItem => {
-    const post = child.data;
-    let thumbnail: string | null = null;
+  const items: NewsItem[] = [];
+  results.forEach((r, ri) => {
+    if (r.status === 'fulfilled') {
+      r.value.items.slice(0, 15).forEach((item: any, i: number) => {
+        const rawDesc = item.content || item.summary || item.contentSnippet || '';
+        const thumbnail = extractThumbnail(item);
 
-    if (post.preview?.images?.[0]?.source?.url) {
-      thumbnail = post.preview.images[0].source.url.replace(/&amp;/g, '&');
-    } else if (post.thumbnail && post.thumbnail.startsWith('http')) {
-      thumbnail = post.thumbnail;
+        // Extract score from Reddit RSS title like "Title : 234 points : 56 comments"
+        const titleMatch = (item.title || '').match(/^(.+?)\s*:\s*(\d+)\s*points?\s*:\s*(\d+)\s*comments?$/i);
+        const cleanTitle = titleMatch ? titleMatch[1].trim() : (item.title || 'Untitled').trim();
+        const points = titleMatch ? parseInt(titleMatch[2]) : undefined;
+        const comments = titleMatch ? parseInt(titleMatch[3]) : undefined;
+
+        items.push({
+          id: `${source}-${subreddits[ri]}-${i}-${item.id || item.link || Date.now()}`,
+          title: cleanTitle,
+          link: item.link || '',
+          pubDate: item.pubDate || item.isoDate || new Date().toISOString(),
+          source,
+          thumbnail,
+          description: cleanHtml(rawDesc),
+          points,
+          comments,
+          author: item.author || item.creator || undefined,
+        });
+      });
+    } else {
+      console.error(`Reddit r/${subreddits[ri]} RSS failed:`, r.reason);
     }
+  });
 
-    return {
-      id: `reddit-${post.id}`,
-      title: post.title,
-      link: post.url?.startsWith('/r/')
-        ? `https://www.reddit.com${post.url}`
-        : post.url || '',
-      pubDate: new Date(post.created_utc * 1000).toISOString(),
-      source: 'reddit',
-      thumbnail,
-      description: (post.selftext || '').substring(0, 500),
-      points: post.score,
-      comments: post.num_comments,
-      author: post.author,
-    };
+  // Deduplicate by link
+  const seen = new Set<string>();
+  return items.filter(item => {
+    if (seen.has(item.link)) return false;
+    seen.add(item.link);
+    return true;
   });
 }

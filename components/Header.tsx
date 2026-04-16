@@ -9,6 +9,7 @@ const FILTERS = [
   { id: 'techcrunch' as const, label: 'TechCrunch',   color: '#00D46A' },
   { id: 'hackernews' as const, label: 'Hacker News',  color: '#FF6600' },
   { id: 'reddit'     as const, label: 'Reddit Tech',  color: '#FF4500' },
+  { id: 'reddit_ai'  as const, label: 'Reddit AI',    color: '#A855F7' },
 ];
 
 interface HeaderProps {

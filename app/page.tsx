@@ -46,6 +46,11 @@ export default function Home() {
   useEffect(() => {
     loadArticles();
     loadTrending();
+    const interval = setInterval(() => {
+      loadArticles();
+      loadTrending();
+    }, 5 * 60 * 1000);
+    return () => clearInterval(interval);
   }, [loadArticles, loadTrending]);
 
   const filtered = useMemo(() => {
@@ -124,7 +129,7 @@ export default function Home() {
 
       <footer className="mt-16 py-8 border-t text-center text-sm" style={{ borderColor: '#1E1E35', color: '#4A4A6A' }}>
         <p className="font-medium" style={{ color: '#6A6A8A' }}>TechPulse</p>
-        <p className="mt-1">The Verge · TechCrunch · Hacker News · Reddit Tech</p>
+        <p className="mt-1">The Verge · TechCrunch · Hacker News · Reddit Tech · Reddit AI</p>
         <p className="mt-1">AI summaries via <a href="https://pollinations.ai" target="_blank" rel="noopener" className="underline hover:text-white transition-colors">Pollinations.ai</a> — free, no API keys</p>
       </footer>
     </div>

@@ -12,12 +12,18 @@ export default function Home() {
   const [trending, setTrending] = useState<TrendingItem[]>([]);
   const [loadingArticles, setLoadingArticles] = useState(true);
   const [loadingTrending, setLoadingTrending] = useState(true);
+  const [isRefreshing, setIsRefreshing] = useState(false);
   const [activeFilter, setActiveFilter] = useState<Source | 'all'>('all');
   const [feedError, setFeedError] = useState(false);
   const [lastUpdated, setLastUpdated] = useState<Date | null>(null);
 
   const loadArticles = useCallback(async () => {
-    setLoadingArticles(true);
+    const isFirstLoad = articles.length === 0;
+    if (isFirstLoad) {
+      setLoadingArticles(true);
+    } else {
+      setIsRefreshing(true);
+    }
     setFeedError(false);
     try {
       const res = await fetch(`/api/feeds?t=${Date.now()}`, { cache: 'no-store' });
@@ -26,24 +32,26 @@ export default function Home() {
       setArticles(data);
       setLastUpdated(new Date());
     } catch {
-      setFeedError(true);
+      if (isFirstLoad) setFeedError(true);
     } finally {
       setLoadingArticles(false);
+      setIsRefreshing(false);
     }
-  }, []);
+  }, [articles.length]);
 
   const loadTrending = useCallback(async () => {
-    setLoadingTrending(true);
+    const isFirstLoad = trending.length === 0;
+    if (isFirstLoad) setLoadingTrending(true);
     try {
       const res = await fetch(`/api/trending?t=${Date.now()}`, { cache: 'no-store' });
       const data: TrendingItem[] = await res.json();
       setTrending(data);
     } catch {
-      setTrending([]);
+      if (isFirstLoad) setTrending([]);
     } finally {
       setLoadingTrending(false);
     }
-  }, []);
+  }, [trending.length]);
 
   useEffect(() => {
     loadArticles();
@@ -71,7 +79,7 @@ export default function Home() {
         activeFilter={activeFilter}
         onFilterChange={setActiveFilter}
         onRefresh={handleRefresh}
-        isLoading={loadingArticles}
+        isLoading={isRefreshing || loadingArticles}
         totalCount={articles.length}
         lastUpdated={lastUpdated}
       />
@@ -111,7 +119,7 @@ export default function Home() {
         {/* Cards grid */}
         {!feedError && (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-            {loadingArticles
+            {loadingArticles && articles.length === 0
               ? Array.from({ length: 12 }).map((_, i) => <SkeletonCard key={i} />)
               : filtered.map(item => <NewsCard key={item.link || item.id} item={item} />)
             }
